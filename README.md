@@ -21,7 +21,7 @@ repo — personal or work — to turn on the enforcement layer there.
 | Plugin | What it is | Where it belongs |
 |---|---|---|
 | **eng-core** | Portable judgment layer: planning, delegation, review discipline, solution-design loops, hotfix triage, testing discipline, and generic agent archetypes that read each project's own invariants. | Every machine. |
-| **fleet-ops** | Enforcement + fleet machinery: lifecycle hooks parameterised per-project via `.claude/guardrails.json`, project contract + validator, `/fleet-audit`, `/new-project`. | Every machine; per-repo opt-in via `guardrails.json`. |
+| **fleet-ops** | Enforcement + fleet machinery: lifecycle hooks parameterised per-project via `.claude/guardrails.json`, project contract + validator, `/fleet-ops:fleet-audit`, `/fleet-ops:new-project`. | Every machine; per-repo opt-in via `guardrails.json`. |
 
 ## Design principles
 

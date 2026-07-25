@@ -80,7 +80,7 @@
         "additionalProperties": false,
         "required": ["pattern", "reason"],
         "properties": {
-          "pattern": { "type": "string", "description": "Regex tested against the full command string." },
+          "pattern": { "type": "string", "description": "Regex tested case-insensitively against the command. Since 0.2.2, quoted arguments and heredoc bodies of prose-carrier commands (git, gh) are blanked before matching, so commit messages and PR bodies naming a denied phrase don't false-positive; all other command heads are matched in full." },
           "reason": { "type": "string", "description": "Returned to the model; say what to do instead." }
         }
       }
@@ -93,9 +93,9 @@
         "additionalProperties": false,
         "required": ["pattern", "reason"],
         "properties": {
-          "pattern": { "type": "string", "description": "Regex on the repo-relative path (forward slashes)." },
+          "pattern": { "type": "string", "description": "Regex on the repo-relative path (forward slashes; case-insensitive — Windows/macOS filesystems are)." },
           "reason": { "type": "string" },
-          "allowPattern": { "type": "string", "description": "Regex; matching paths are exempt (e.g. \\.example$ under an .env* deny)." },
+          "allowPattern": { "type": "string", "description": "Regex (case-insensitive); matching paths are exempt (e.g. \\.example$ under an .env* deny)." },
           "sentinel": {
             "type": "string",
             "description": "Filename under .claude/ acting as a time-boxed capability token: a fresh sentinel authorises the edit; a stale one is deleted on sight and never authorises."
@@ -113,14 +113,14 @@
         "required": ["name", "contentPattern", "allowedPaths", "reason"],
         "properties": {
           "name": { "type": "string" },
-          "contentPattern": { "type": "string", "description": "Regex on the written content (Write.content / Edit.new_string / MultiEdit edits)." },
-          "requires": { "type": "string", "description": "Optional second regex; the guard fires only when both match." },
+          "contentPattern": { "type": "string", "description": "Regex on the written content (Write.content / Edit.new_string / MultiEdit edits). Case-SENSITIVE — a case-blind rule would false-positive on differently-cased identifiers, and blocking false positives are the expensive kind." },
+          "requires": { "type": "string", "description": "Optional second regex (case-sensitive); the guard fires only when both match." },
           "allowedPaths": {
             "type": "array",
             "items": { "type": "string" },
             "description": "Repo-relative path prefixes (forward slashes) where the content is allowed."
           },
-          "exemptPattern": { "type": "string", "description": "Regex on the path; matches are exempt (e.g. test files)." },
+          "exemptPattern": { "type": "string", "description": "Regex on the path (case-insensitive); matches are exempt (e.g. test files)." },
           "reason": { "type": "string" }
         }
       }

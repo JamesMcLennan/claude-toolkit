@@ -37,6 +37,16 @@ AGENTS.md  .cursorrules  .github/copilot-instructions.md
 .github/ISSUE_TEMPLATE/**  .github/PULL_REQUEST_TEMPLATE*
 ```
 
+If the repo IS a plugin or marketplace source (a `.claude-plugin/` directory is the tell), the
+instruction stack lives under the plugin layout instead — add:
+
+```
+.claude-plugin/*.json  plugins/*/.claude-plugin/*.json
+plugins/*/skills/**/SKILL.md  plugins/*/skills/**/references/**
+plugins/*/agents/*.md  plugins/*/*.md
+plugins/*/hooks/**  plugins/*/schemas/**  plugins/*/standards/**
+```
+
 Four discovery rules that catch what a plain glob misses:
 
 - **Nested CLAUDE.md files count.** A monorepo package or app directory can carry its own, and a

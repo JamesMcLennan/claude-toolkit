@@ -1,4 +1,6 @@
 # claude code — allowlist: track shared config, ignore local state and capability sentinels
+# (hooks/ is re-included ONLY for marker-stamped bespoke hooks — the fleet-ops-template escape
+#  hatch; plugin-superseded hook wiring is a contract violation, see check 7)
 .claude/*
 !.claude/agents/
 !.claude/hooks/

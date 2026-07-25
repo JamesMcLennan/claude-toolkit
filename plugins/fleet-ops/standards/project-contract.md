@@ -3,7 +3,7 @@
 Every project on the fleet is configured the same way, so that one set of plugin hooks, agents, and
 skills works everywhere without per-project archaeology. This document is the human-readable
 contract; `contract.v1.json` is the same list in machine form, and `scripts/validate-contract.mjs`
-executes it (`node scripts/validate-contract.mjs <projectPath>`).
+executes it (from this directory: `node ../scripts/validate-contract.mjs <projectPath>`).
 
 **The framing that makes the rest coherent:**
 
@@ -133,9 +133,14 @@ trigger. Project-specific behaviour is welcome — under a project-specific name
 
 ## 9. `no-stale-file-refs` — full + light, warning
 
-Every in-repo path referenced from `CLAUDE.md` and `.claude/skills/**/SKILL.md` must resolve on disk.
-The heuristic reads backtick-quoted tokens that contain a slash and an extension, or that end in a
-slash; URLs, globs, and placeholders are ignored.
+Every in-repo path referenced from `CLAUDE.md` and `.claude/skills/*/SKILL.md` must resolve on disk.
+The heuristic reads backtick-quoted tokens that contain an *internal* slash and an extension, or that
+end in a slash; URLs, globs, and placeholders are ignored, and a token is only reported when its
+first segment is a real top-level entry of the repo (so `docs/x.md` in a repo with no `docs/` is
+skipped, not flagged — the check errs toward silence). Known limitation: paths inside fenced code blocks
+and ASCII tree diagrams are deliberately skipped (matching them produced mass false positives), so a
+structure tree that has drifted from disk is *not* caught here — the fleet-audit fuzzy scanners own
+that staleness.
 
 An index whose pointers are wrong is worse than no index. An agent told that the money helpers live
 at a path that no longer exists does not stop — it searches, guesses, and sometimes recreates the
@@ -158,10 +163,13 @@ open guard for every clone. The allowlist stanza is the only shape that gets all
 ## 11. `no-stray-sentinels` — full, violation
 
 No `.claude/*-allowed` files on disk. Sentinels are time-boxed capability tokens: a fresh one
-authorises a normally-denied edit, and the hook deletes it on use or on expiry. One sitting in the
-working tree means either the hook did not clean up or somebody hand-created a standing permission.
-Either way the guard it gates is currently open, which is precisely the state the sentinel mechanism
-exists to make impossible.
+authorises normally-denied edits for the rest of its TTL window (default 10 minutes) and is left in
+place; a stale one is deleted on sight and never authorises. Size `ttlMinutes` accordingly — one
+sentinel opens the guard for the whole window, not for a single edit. A sentinel found by this check
+is therefore either inside a legitimate active window (transient — re-run after the TTL), left over
+from a session that ended without expiry ever being checked, or hand-created as a standing
+permission. The check exists because the last two are indistinguishable from the outside and the
+third is precisely what the mechanism must make impossible.
 
 ## 12. `skills-registry-consistency` — full, warning
 
@@ -177,7 +185,7 @@ deleted and never de-registered.
 
 No `.claude/agents/*.md` basename may collide with a toolkit plugin agent (`solution-architect`,
 `backend-implementer`, `frontend-implementer`, `diff-reviewer`, `adversarial-critic`,
-`test-engineer`, `security-auditor`, `privileged-artifact-guardian`).
+`test-engineer`, `security-auditor`).
 
 Same reasoning as skill shadowing, with sharper consequences: delegation briefs name agents
 explicitly, and the Definition of Done can require a *named* reviewer agent to have run. If a

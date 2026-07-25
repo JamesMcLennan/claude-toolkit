@@ -1,10 +1,10 @@
 <!--
   Canonical source; every agent embeds this verbatim.
 
-  This file is NOT an agent — the leading underscore keeps it out of the agent loader.
-  It exists so there is exactly one place to edit the escalation contract. When you change
-  the block below, re-embed it verbatim in the `## Autonomy & escalation` section of every
-  agent in this directory.
+  This file is NOT an agent — it lives at the plugin root, outside `agents/`, so the agent
+  loader never sees it. It exists so there is exactly one place to edit the escalation
+  contract. When you change the block below, re-embed it verbatim in the
+  `## Autonomy & escalation` section of every agent in `agents/`.
 -->
 
 # Escalation contract (canonical)

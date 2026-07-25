@@ -16,6 +16,7 @@ import {
   underPrefix,
   safeRegExp,
 } from "./lib/config.mjs";
+import { stripProseArgs } from "./lib/strip.mjs";
 
 const cfg = gateOrExit();
 
@@ -76,7 +77,13 @@ readPayload((payload) => {
 
   // --- Bash: denied command patterns --------------------------------------
   if (toolName === "Bash") {
-    const cmd = String(input.command ?? "");
+    // Patterns are tested against the STRIPPED view, not the raw command: inside a `git`/`gh`
+    // segment the contents of quoted args (and heredoc bodies) are blanked, so writing ABOUT a
+    // denied phrase in a commit message or PR body no longer trips the guard, while every real
+    // execution — including `bash -c "…"`, `npm run …`, and anything after `&&` — still does.
+    // `stripProseArgs` returns the original command on any internal failure (fail-open to the
+    // previous behaviour), so a bug in the stripper can only over-block, never under-block.
+    const cmd = stripProseArgs(String(input.command ?? ""));
     for (const entry of cfg.denyBash ?? []) {
       const re = safeRegExp(entry.pattern, "i");
       if (re && re.test(cmd)) deny(entry.reason);

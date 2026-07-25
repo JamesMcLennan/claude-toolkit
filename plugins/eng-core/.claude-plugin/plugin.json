@@ -1,7 +1,7 @@
 {
   "name": "eng-core",
   "description": "Portable engineering judgment layer: planning, delegation, review discipline, solution loops, hotfix triage, testing discipline, and generic agent archetypes.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "James McLennan"
   }

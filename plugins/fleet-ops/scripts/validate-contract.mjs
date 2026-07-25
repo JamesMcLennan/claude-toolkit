@@ -276,6 +276,14 @@ function bulletsUnderSection(md, headingPrefix) {
  * qualifies if it has an *internal* slash (so bare `ui/` from a structure tree is not a path claim)
  * and its first segment is a real top-level entry of the repo (so relative fragments such as
  * `db/prisma.ts`, written inside a tree diagram rooted elsewhere, are not treated as repo paths).
+ *
+ * KNOWN LIMITATION (deliberate, do not "fix" without new evidence): only backtick-quoted tokens
+ * are considered, so paths written inside fenced code blocks and ASCII tree diagrams — the usual
+ * home of a project's "spec-as-map" structure listing — are skipped. Matching those produced mass
+ * false positives: tree diagrams are rooted at an arbitrary directory, elide levels, and mix
+ * illustrative names with real ones, so almost every line reads as a broken repo path. The cost is
+ * real: a structure tree that has drifted from disk is NOT detected by this check. That staleness
+ * is owned by the fleet-audit fuzzy scanners, which weigh evidence instead of asserting existence.
  */
 function extractPathRefs(md, root) {
   const topLevel = new Set(

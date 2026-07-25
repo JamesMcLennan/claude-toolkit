@@ -59,9 +59,11 @@ Mirror the DoD commands into `guardrails.json` `verify` **verbatim** — a DoD t
 a hook that runs another is the drift this whole contract exists to prevent.
 
 Delete template sections the project does not need (`## Key Domain Files`, `## Subagents`,
-`## Skills` when there are none) rather than leaving their placeholder rows. The scaffolder's
-template mentions `.claude/agents/` and `.claude/skills/` in headings; if those directories will not
-exist, delete the sections — otherwise the validator reports the references as stale.
+`## Skills` when there are none) rather than leaving their placeholder rows. And REPLACE the
+template's EXAMPLE invariant bullet with real ones — it cites an example file path, which trips
+`no-stale-file-refs` the moment the repo grows a real top-level directory matching its first
+segment (the check skips paths whose first segment doesn't exist yet, so a fresh scaffold looks
+deceptively clean).
 
 ---
 
@@ -122,9 +124,11 @@ remaining finding is one the user has explicitly acknowledged as deferred — sa
 the final summary. Never silence a check by half-complying with it; if a check is genuinely wrong
 for this project, that is a `notes.inversions` line.
 
-Expect these findings on a fresh greenfield scaffold, and treat them as the interview's to-do list:
-`verify-commands-resolve` (the template's TODO command strings) and `no-stale-file-refs` (the
-template's `.claude/agents/` and `.claude/skills/` mentions). Both clear when the interview lands.
+Expect exactly these findings on a fresh greenfield scaffold, and treat them as the interview's
+to-do list: 3× `verify-commands-resolve` (the template's TODO command strings in
+`verify.typecheck`, `verify.test`, `lint.default`) and 1× `port-wiring` (no `package.json` yet).
+All clear when the interview lands. `no-stale-file-refs` stays silent on a fresh scaffold — but see
+§1: the EXAMPLE invariant bullet will trip it later if not replaced.
 
 If ports were allocated but `package.json` has no `dev` script yet, `port-wiring` warns. Wire the
 allocated ports into `package.json` (`dev`/`start` → `--port <dev>`) and any Playwright config

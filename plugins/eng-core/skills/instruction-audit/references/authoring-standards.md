@@ -110,6 +110,11 @@ Then conform the result to whatever house style the repo's other agents use — 
 ordering, same terseness, same report-format block. An agent definition that reads differently
 from its siblings is the one that gets skipped.
 
+Where a set of agents shares a verbatim block (this plugin's agents all embed the escalation
+contract), the canonical copy lives in ONE file at the plugin root (`ESCALATION.md` here) and every
+edit to it is re-embedded byte-for-byte in each agent — check the sync when auditing, and update
+the canonical file first when changing the block.
+
 ## 5. A drift fix must also update the standard
 
 When cleaning up drift — visual inconsistency, a violated convention, a rule everyone stopped

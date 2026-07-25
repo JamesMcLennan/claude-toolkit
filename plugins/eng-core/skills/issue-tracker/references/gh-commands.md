@@ -71,7 +71,7 @@ inventing taxonomy. Treat it as a signal, not an obstacle. Closes always carry t
 gh issue close <n> -R <repo> -c "Fixed in #<pr> (<sha>) as part of <stream>."
 
 # folded into an epic — only after absorption is verified
-gh issue comment <n> -R <repo> -c "Absorbed into #<phase-issue> (epic #<epic>)."
+gh issue comment <n> -R <repo> --body "Absorbed into #<phase-issue> (epic #<epic>)."
 gh issue close   <n> -R <repo> --reason "not planned"
 ```
 

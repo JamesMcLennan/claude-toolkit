@@ -2,13 +2,30 @@
 
 ## eng-core
 
+### 0.2.2
+- Self-audit fixes: `gh issue comment` example used a nonexistent `-c` flag (now `--body`); `ESCALATION.md` header updated for its plugin-root location (moved in 0.2.1) and now pointed at from the authoring standards; `instruction-audit` §2 inventory now includes plugin-layout instruction files (`plugins/*/skills|agents|hooks`, manifests, standards).
+
+### 0.2.1
+- Moved `_ESCALATION.md` out of `agents/` to the plugin root as `ESCALATION.md` — plugin agent directories load underscore-prefixed files as real agents.
+
 ### 0.2.0
-- New judgment workflows: `solution-loop` (iterative investigate → propose → adversarial-critique → user checkpoint), `hotfix-triage` (production incidents: contain → failing-test repro → minimal safe fix → non-lossy debt deferral), `test-discipline` (portable testing doctrine + TDD workflow reference), `issue-tracker` (assess-first gate, config-driven via `.claude/issue-tracker.json`, three degradation modes), `refactor` (manual `/refactor`: characterisation gate, grep-enumerated sweep, instruction-stack verification).
+- New judgment workflows: `solution-loop` (iterative investigate → propose → adversarial-critique → user checkpoint), `hotfix-triage` (production incidents: contain → failing-test repro → minimal safe fix → non-lossy debt deferral), `test-discipline` (portable testing doctrine + TDD workflow reference), `issue-tracker` (assess-first gate, config-driven via `.claude/issue-tracker.json`, three degradation modes), `refactor` (manual `/eng-core:refactor`: characterisation gate, grep-enumerated sweep, instruction-stack verification).
 
 ### 0.1.0
 - Initial release: `plan-feature`, `delegate-work`, `review-diff`, `instruction-audit` skills; seven agent archetypes (`solution-architect`, `backend-implementer`, `frontend-implementer`, `diff-reviewer`, `adversarial-critic`, `test-engineer`, `security-auditor`).
 
 ## fleet-ops
+
+### 0.2.2
+- Self-audit fixes: sentinel lifetime correctly documented (a fresh sentinel authorises for its whole TTL window and is left in place; only stale ones are deleted); `no-stale-file-refs` heuristic's conservatism fully documented (internal-slash + real-first-segment filters); `.claude/skills/*` glob notation corrected (the walk is one level, not recursive); dropped the unshipped `privileged-artifact-guardian` from the reserved agent names; `new-project` §1/§3 now describe the findings a fresh scaffold actually produces (and warn about the template's EXAMPLE invariant bullet).
+- `pre-guard` no longer blocks a command for merely *naming* a denied phrase. `denyBash` patterns are now tested against a stripped view of the command (`hooks/lib/strip.mjs`): inside a segment whose head program is a known prose carrier (`git`, `gh`), the contents of quoted arguments and heredoc bodies are blanked before matching. Every other head is left untouched, so `bash -c "…"`, `npm run …`, `npx …`, and anything after `&&` still match. Fail-open: any internal error falls back to matching the original string. Runnable oracle at `hooks/lib/strip.test.mjs` (`node --test`).
+- `no-stale-file-refs`: documented the known limitation that paths inside fenced code blocks and ASCII tree diagrams are deliberately skipped, so structure-tree staleness is not detected by the contract check — the fleet-audit fuzzy scanners own it. Behaviour unchanged.
+
+### 0.2.1
+- `{file}` lint substitution accepts both quoted (`"{file}"`) and bare authoring styles without double-quoting the path.
+
+### 0.2.0
+- `/fleet-ops:fleet-audit` (manual): deterministic contract pass + delegated fuzzy scanners + adjudicated fix bundles; honours `notes.inversions`. `/fleet-ops:new-project` (manual): hybrid scaffold + interview, brownfield `--adopt` mode. `scripts/fleet.mjs` (registry CLI, next-free-block allocation, 6000 skipped). `scripts/board-status.mjs` generalised (reads `.claude/issue-tracker.json`).
 
 ### 0.1.0
 - Guardrails schema (`schemas/guardrails.schema.json`) — the per-project parameter surface at `.claude/guardrails.json`.

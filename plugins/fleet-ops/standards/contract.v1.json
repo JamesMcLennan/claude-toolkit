@@ -80,7 +80,7 @@
       "id": "no-stale-file-refs",
       "tier": ["full", "light"],
       "severity": "warning",
-      "description": "Every in-repo path referenced from CLAUDE.md and .claude/skills/**/SKILL.md resolves on disk. Heuristic: backtick-quoted tokens containing a slash plus an extension, or ending in a slash. URLs, globs, and placeholder tokens are ignored."
+      "description": "Every in-repo path referenced from CLAUDE.md and .claude/skills/*/SKILL.md resolves on disk. Heuristic: backtick-quoted tokens containing an INTERNAL slash plus an extension, or ending in a slash; URLs, globs, and placeholder tokens are ignored; a token is only reported when its first segment is a real top-level entry of the repo (errs toward silence). Known limitation: paths inside fenced code blocks and ASCII tree diagrams are deliberately skipped (they caused mass false positives), so structure-tree staleness is not detected here — the fleet-audit fuzzy scanners own it."
     },
     {
       "id": "gitignore-stanza",
@@ -112,8 +112,7 @@
         "diff-reviewer",
         "adversarial-critic",
         "test-engineer",
-        "security-auditor",
-        "privileged-artifact-guardian"
+        "security-auditor"
       ]
     },
     {

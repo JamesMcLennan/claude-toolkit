@@ -1,0 +1,39 @@
+name: validate
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  purity:
+    name: eng-core purity (no personal/domain references)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Grep for personal or domain-bound references in eng-core
+        run: |
+          set -e
+          PATTERN='[Aa]rca|budget-app|homebase|[Ww]arcraft|vigil|F:\\\\Projects|JamesMcLennan|householdId|arcadomus|Neon CU'
+          if grep -rniE "$PATTERN" plugins/eng-core/; then
+            echo "::error::eng-core must contain zero personal or domain-bound references"
+            exit 1
+          fi
+          echo "eng-core is pure."
+      - name: Enforce SKILL.md body budget (<500 lines)
+        run: |
+          set -e
+          fail=0
+          while IFS= read -r f; do
+            lines=$(wc -l < "$f")
+            if [ "$lines" -ge 500 ]; then
+              echo "::error file=$f::SKILL.md has $lines lines (budget: <500)"
+              fail=1
+            fi
+          done < <(find plugins -name SKILL.md)
+          exit $fail
+      - name: Validate JSON manifests
+        run: |
+          set -e
+          for f in .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "OK $f"
+          done

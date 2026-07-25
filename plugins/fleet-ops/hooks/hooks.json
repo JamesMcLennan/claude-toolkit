@@ -1,0 +1,45 @@
+{
+  "description": "fleet-ops lifecycle hooks. Every hook is parameterised exclusively by .claude/guardrails.json in the project cwd; a project without that file gets no fleet-ops behaviour at all. Set FLEET_OPS_HOOKS=0 to disable them for a session.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/pre-guard.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/post-edit.mjs\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/final-verify.mjs\"",
+            "timeout": 600
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/shadow-state-guard.mjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

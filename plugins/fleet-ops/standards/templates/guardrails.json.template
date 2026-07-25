@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JamesMcLennan/claude-toolkit/main/plugins/fleet-ops/schemas/guardrails.schema.json",
+  "contractVersion": "1.0.0",
+  "project": "TODO-project-slug",
+  "sourceGlobs": ["**/*.ts", "**/*.tsx"],
+  "verify": {
+    "typecheck": "TODO: blocking typecheck command, e.g. npx tsc --noEmit",
+    "test": "TODO: blocking unit/integration command, e.g. npm run test"
+  },
+  "lint": {
+    "default": "TODO: per-file lint command using {file}, e.g. npx eslint \"{file}\""
+  },
+  "denyBash": [],
+  "denyEdit": [],
+  "seamGuards": [],
+  "notes": {
+    "inversions": []
+  }
+}

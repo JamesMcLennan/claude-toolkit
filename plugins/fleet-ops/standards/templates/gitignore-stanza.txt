@@ -1,0 +1,10 @@
+# claude code — allowlist: track shared config, ignore local state and capability sentinels
+.claude/*
+!.claude/agents/
+!.claude/hooks/
+!.claude/skills/
+!.claude/settings.json
+!.claude/guardrails.json
+!.claude/issue-tracker.json
+.claude/.state/
+.claude/*-allowed

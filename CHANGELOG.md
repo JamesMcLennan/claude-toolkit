@@ -10,4 +10,7 @@
 
 ## fleet-ops
 
-*(not yet released)*
+### 0.1.0
+- Guardrails schema (`schemas/guardrails.schema.json`) — the per-project parameter surface at `.claude/guardrails.json`.
+- Four lifecycle hooks shipped in-plugin (hookify pattern): `pre-guard` (deny tables, sentinel capability tokens, content-inspecting seam guards), `post-edit` (lint-changed-file), `final-verify` (typecheck/test + change-state-hash reviewer gate), `shadow-state-guard` (opt-in). Config-gated (absent `guardrails.json` ⇒ inert), fail-open, `FLEET_OPS_HOOKS=0` kill-switch.
+- Project contract v1.0.0: 15 checks, full/light tiers, prose contract, scaffolding templates, `scripts/validate-contract.mjs` (`--json`, exit 0/1/2).

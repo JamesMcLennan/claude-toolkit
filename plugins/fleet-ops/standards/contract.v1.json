@@ -1,0 +1,132 @@
+{
+  "contractVersion": "1.0.0",
+  "description": "Machine-readable check list for the fleet-ops project contract. scripts/validate-contract.mjs implements one function per id. Tier controls which checks run: 'full' for maintained projects, 'light' for spikes and archives.",
+  "tiers": {
+    "full": "Every check. The default for any project on the fleet.",
+    "light": "Existence and drift checks only — no hook, agent, or wiring enforcement."
+  },
+  "checks": [
+    {
+      "id": "claude-md-exists",
+      "tier": ["full", "light"],
+      "severity": "violation",
+      "description": "CLAUDE.md exists at the repository root."
+    },
+    {
+      "id": "required-sections",
+      "tier": ["full", "light"],
+      "severity": "violation",
+      "description": "CLAUDE.md carries the required H2 sections. full: '## Core Invariants', '## Project Structure', '## Definition of Done', '## Commands'. light: '## Core Invariants', '## Commands'. A trailing parenthetical qualifier on the heading is allowed.",
+      "sections": {
+        "full": [
+          "## Core Invariants",
+          "## Project Structure",
+          "## Definition of Done",
+          "## Commands"
+        ],
+        "light": ["## Core Invariants", "## Commands"]
+      }
+    },
+    {
+      "id": "invariants-have-enforcers",
+      "tier": ["full"],
+      "severity": "warning",
+      "description": "Every top-level bullet directly under '## Core Invariants' ends with an italic enforcer attribution of the form *(...)* naming the hook, agent, or lint rule that enforces it."
+    },
+    {
+      "id": "guardrails-valid",
+      "tier": ["full"],
+      "severity": "violation",
+      "description": ".claude/guardrails.json exists, parses, and structurally conforms to schemas/guardrails.schema.json. Its contractVersion must equal standards/CONTRACT_VERSION (mismatch is reported as a warning, not a violation)."
+    },
+    {
+      "id": "verify-commands-resolve",
+      "tier": ["full"],
+      "severity": "warning",
+      "description": "Every command named in guardrails verify.* and lint.* plausibly resolves: an npm script that exists in package.json, or a head binary found on PATH, present on disk, or one of npx/node. Best-effort — never blocking."
+    },
+    {
+      "id": "port-wiring",
+      "tier": ["full"],
+      "severity": "warning",
+      "description": "When ~/.claude/fleet.json has an entry for this project, package.json dev (and start, if present) pin the allocated dev port with --port, and any playwright.config.* mentions the allocated e2e port. Skipped silently when no fleet entry exists."
+    },
+    {
+      "id": "no-legacy-hook-wiring",
+      "tier": ["full"],
+      "severity": "violation",
+      "description": ".claude/settings.json must not wire hooks to .claude/hooks/*.mjs — those are superseded by the plugin's lifecycle hooks and would double-fire. Escape hatch: a bespoke hook whose first five lines contain the marker 'fleet-ops-template:'."
+    },
+    {
+      "id": "no-skill-shadowing",
+      "tier": ["full"],
+      "severity": "violation",
+      "description": "No directory under .claude/skills/ may take the name of a toolkit plugin skill — a same-name project skill shadows or competes with it.",
+      "reserved": [
+        "plan-feature",
+        "delegate-work",
+        "review-diff",
+        "instruction-audit",
+        "solution-loop",
+        "hotfix-triage",
+        "test-discipline",
+        "issue-tracker",
+        "refactor",
+        "fleet-audit",
+        "new-project"
+      ]
+    },
+    {
+      "id": "no-stale-file-refs",
+      "tier": ["full", "light"],
+      "severity": "warning",
+      "description": "Every in-repo path referenced from CLAUDE.md and .claude/skills/**/SKILL.md resolves on disk. Heuristic: backtick-quoted tokens containing a slash plus an extension, or ending in a slash. URLs, globs, and placeholder tokens are ignored."
+    },
+    {
+      "id": "gitignore-stanza",
+      "tier": ["full", "light"],
+      "severity": "warning",
+      "description": ".gitignore handles .claude/ deliberately — either the allowlist stanza ('.claude/*' plus re-includes for tracked config including !.claude/guardrails.json) or an explicit ignore. Under an allowlist stanza, .claude/.state/ and .claude/*-allowed sentinels must stay ignored."
+    },
+    {
+      "id": "no-stray-sentinels",
+      "tier": ["full"],
+      "severity": "violation",
+      "description": "No .claude/*-allowed capability sentinels are left on disk. A stray sentinel is a permanently open guard."
+    },
+    {
+      "id": "skills-registry-consistency",
+      "tier": ["full"],
+      "severity": "warning",
+      "description": "Every directory under .claude/skills/ is mentioned in CLAUDE.md, and every .claude/skills/<name> path mentioned in CLAUDE.md exists."
+    },
+    {
+      "id": "agent-name-collisions",
+      "tier": ["full"],
+      "severity": "violation",
+      "description": "No .claude/agents/*.md basename collides with a toolkit plugin agent name.",
+      "reserved": [
+        "solution-architect",
+        "backend-implementer",
+        "frontend-implementer",
+        "diff-reviewer",
+        "adversarial-critic",
+        "test-engineer",
+        "security-auditor",
+        "privileged-artifact-guardian"
+      ]
+    },
+    {
+      "id": "skill-frontmatter-hygiene",
+      "tier": ["full"],
+      "severity": "warning",
+      "description": "Every project SKILL.md has frontmatter with both name and description, and a body under 500 lines."
+    },
+    {
+      "id": "issue-tracker-config",
+      "tier": ["full"],
+      "severity": "warning",
+      "description": "If .claude/issue-tracker.json exists it parses and declares a repo. Never validated over the network."
+    }
+  ]
+}

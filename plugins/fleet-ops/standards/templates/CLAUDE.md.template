@@ -1,0 +1,100 @@
+# <!-- TODO: Project Name --> — Project Context
+
+**<!-- TODO: one-line what this is -->** — <!-- TODO: who it is for and the two or three things it does -->
+
+**Stack:** <!-- TODO: language • framework • datastore • auth • test runners -->
+
+**Repo:** <!-- TODO: remote URL --> — **Local:** <!-- TODO: local path -->
+
+---
+
+## Core Invariants
+
+<!--
+  The one section every agent archetype reads. Rules here must be true everywhere in the repo.
+  EVERY bullet ends with an italic enforcer attribution naming what catches a violation:
+  a hook, a lint rule, an agent, or a named human gate. If nothing enforces it, say so —
+  *(reviewer only)* — or move it out of this section.
+  Keep it to five or six bullets. Detail lives in the file or skill the bullet points at.
+-->
+
+- **EXAMPLE — delete me.** Money is stored as integer minor units; convert only via
+  `src/lib/currency.ts` and never inline `/100` or `*100`. *(pre-guard seam guard + reviewer)*
+- <!-- TODO: invariant --> *(<!-- TODO: enforcer -->)*
+- <!-- TODO: invariant --> *(<!-- TODO: enforcer -->)*
+
+---
+
+## Project Structure
+
+<!-- TODO: a tree, trimmed to what an agent needs to place a new file correctly.
+     Annotate the load-bearing directories; omit anything obvious or generated. -->
+
+```
+<!-- TODO -->
+```
+
+---
+
+## Key Domain Files
+
+<!-- TODO: the three to six files that carry the domain. Delete this section if there are none. -->
+
+- <!-- TODO: purpose --> — `<!-- TODO: path -->`
+
+---
+
+## Subagents (`.claude/agents/`)
+
+<!-- TODO: list project-local agents only. Plugin agents are available everywhere and are not
+     listed here. Delete this section if the project defines none. -->
+
+| Agent | Model | When |
+|---|---|---|
+| <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
+
+## Definition of Done
+
+<!-- TODO: the gate sequence, in order, ending in whatever opens the PR.
+     Name the commands and the reviewer agent so the sequence is checkable, e.g.:
+     implement → typecheck + unit suite green → reviewer static pass → findings routed back
+     to the owning agent to fix or explicitly defer. State which suites are never auto-run
+     and why (cost, duration). -->
+
+<!-- TODO -->
+
+---
+
+## Skills (`.claude/skills/`)
+
+<!-- TODO: every directory under .claude/skills/ must appear here, and every skill named here
+     must exist. Skills load on description match; this list is how an agent orients. -->
+
+- `<!-- TODO: skill-name -->` — <!-- TODO: when to load it -->
+
+---
+
+## Guardrails & Hooks
+
+Lifecycle hooks come from the `fleet-ops` plugin and are parameterised by
+`.claude/guardrails.json` — deny lists, seam guards, verify commands, lint wiring.
+Change hook *behaviour* there, not in `.claude/settings.json`.
+
+<!-- TODO: note anything project-specific: sentinel-gated paths, sealed seams,
+     deliberate inversions recorded in guardrails notes.inversions. -->
+
+---
+
+## Docs & Issues
+
+<!-- TODO: where long-form docs live; where issues go and under what labelling.
+     Delete if not applicable. -->
+
+---
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `<!-- TODO -->` | <!-- TODO --> |
+| `<!-- TODO -->` | <!-- TODO --> |

@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/JamesMcLennan/claude-toolkit/main/plugins/fleet-ops/schemas/guardrails.schema.json",
+  "title": "fleet-ops project guardrails",
+  "description": "Per-project parameterisation for the fleet-ops lifecycle hooks and contract validator. Lives at .claude/guardrails.json in each project. Absence of this file disables every fleet-ops hook in that project.",
+  "type": "object",
+  "required": ["contractVersion", "project"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "contractVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Version of the fleet-ops project contract this file conforms to. Compared against standards/CONTRACT_VERSION by the validator; mismatch = drift finding."
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Project slug. Should match the project's entry in ~/.claude/fleet.json where one exists."
+    },
+    "sourceGlobs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Globs (relative, forward-slash) defining which changed files trigger the final-verify Stop hook. Default when omitted: **/*.ts, **/*.tsx."
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The project's Definition-of-Done commands, run in order by the final-verify Stop hook.",
+      "properties": {
+        "typecheck": { "type": "string", "description": "Command; blocking. Omit to skip." },
+        "test": { "type": "string", "description": "Command; blocking. Omit to skip." },
+        "reviewerAgent": {
+          "type": "string",
+          "description": "Agent name the Stop hook demands be run once per distinct change-state (idempotent via content hash under .claude/.state/). Omit to disable the reviewer gate."
+        },
+        "e2e": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command", "auto"],
+          "properties": {
+            "command": { "type": "string" },
+            "auto": { "type": "boolean", "description": "false = expensive suite: hooks NEVER run it; agents author tests always, run only on explicit human approval." },
+            "reason": { "type": "string", "description": "Why the suite is gated (cost, duration). Shown in messages." }
+          }
+        }
+      }
+    },
+    "lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-file lint for the post-edit hook. {file} is replaced with the changed file path.",
+      "properties": {
+        "default": { "type": "string", "description": "Command template, e.g. npx eslint \"{file}\". Omit to disable linting." },
+        "extensions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "File extensions to lint (with dot). Default: .ts, .tsx, .js, .jsx, .mjs."
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["match", "command"],
+            "properties": {
+              "match": { "type": "string", "description": "Regex on the repo-relative path (forward slashes)." },
+              "exclude": { "type": "string", "description": "Regex; matching paths skip this override." },
+              "command": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "denyBash": {
+      "type": "array",
+      "description": "Bash commands the pre-guard hook blocks outright.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pattern", "reason"],
+        "properties": {
+          "pattern": { "type": "string", "description": "Regex tested against the full command string." },
+          "reason": { "type": "string", "description": "Returned to the model; say what to do instead." }
+        }
+      }
+    },
+    "denyEdit": {
+      "type": "array",
+      "description": "Paths the pre-guard hook blocks Write/Edit/MultiEdit on.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pattern", "reason"],
+        "properties": {
+          "pattern": { "type": "string", "description": "Regex on the repo-relative path (forward slashes)." },
+          "reason": { "type": "string" },
+          "allowPattern": { "type": "string", "description": "Regex; matching paths are exempt (e.g. \\.example$ under an .env* deny)." },
+          "sentinel": {
+            "type": "string",
+            "description": "Filename under .claude/ acting as a time-boxed capability token: a fresh sentinel authorises the edit; a stale one is deleted on sight and never authorises."
+          },
+          "ttlMinutes": { "type": "number", "default": 10, "description": "Sentinel freshness window." }
+        }
+      }
+    },
+    "seamGuards": {
+      "type": "array",
+      "description": "Content-inspecting guards enforcing 'SDK X only in module Y': the pre-guard hook scans the text being written, not just the path.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "contentPattern", "allowedPaths", "reason"],
+        "properties": {
+          "name": { "type": "string" },
+          "contentPattern": { "type": "string", "description": "Regex on the written content (Write.content / Edit.new_string / MultiEdit edits)." },
+          "requires": { "type": "string", "description": "Optional second regex; the guard fires only when both match." },
+          "allowedPaths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Repo-relative path prefixes (forward slashes) where the content is allowed."
+          },
+          "exemptPattern": { "type": "string", "description": "Regex on the path; matches are exempt (e.g. test files)." },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "stopHooks": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Opt-in extra Stop hooks.",
+      "properties": {
+        "shadowState": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable the shadow-state guard (flags client state initialised from server props without a reconciliation effect — a React refresh-shadowing regression class)."
+        }
+      }
+    },
+    "notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Machine-readable annotations for the fleet auditor.",
+      "properties": {
+        "inversions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Deliberate deviations from fleet norms, stated so /fleet-audit reports them as intentional rather than drift (e.g. 'migrations are the correct schema workflow here')."
+        }
+      }
+    }
+  }
+}

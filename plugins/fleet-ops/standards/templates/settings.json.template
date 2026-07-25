@@ -1,0 +1,3 @@
+{
+  "_comment": "fleet-ops lifecycle hooks are provided by the plugin and parameterised by .claude/guardrails.json. Do NOT add a 'hooks' block here — a project-local hook wired alongside a plugin hook double-fires (see contract check no-legacy-hook-wiring). Project settings such as permissions or env belong here; hook behaviour does not."
+}

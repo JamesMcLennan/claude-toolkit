@@ -44,7 +44,7 @@
 
 ---
 
-## Subagents (`.claude/agents/`)
+## Subagents
 
 <!-- TODO: list project-local agents only. Plugin agents are available everywhere and are not
      listed here. Delete this section if the project defines none. -->
@@ -65,7 +65,7 @@
 
 ---
 
-## Skills (`.claude/skills/`)
+## Skills
 
 <!-- TODO: every directory under .claude/skills/ must appear here, and every skill named here
      must exist. Skills load on description match; this list is how an agent orients. -->

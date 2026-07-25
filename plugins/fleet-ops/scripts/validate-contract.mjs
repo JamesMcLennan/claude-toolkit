@@ -115,7 +115,7 @@ Exit: 0 clean, 1 warnings only, 2 violations.`;
 
 /** Returns { entries: [...] } from ~/.claude/fleet.json, tolerating a few plausible shapes. */
 function loadFleet() {
-  const p = path.join(os.homedir(), '.claude', 'fleet.json');
+  const p = process.env.FLEET_JSON || path.join(os.homedir(), '.claude', 'fleet.json');
   const res = readJson(p);
   if (!res.ok) return { present: false, entries: [] };
   const v = res.value;
@@ -145,7 +145,9 @@ function fleetEntryFor(fleet, projectRoot) {
 function portsOf(entry) {
   if (!entry) return { dev: null, e2e: null };
   const dev = entry.dev ?? entry.devPort ?? entry.ports?.dev ?? null;
-  const e2e = entry.e2e ?? entry.e2ePort ?? entry.ports?.e2e ?? null;
+  let e2e = entry.e2e ?? entry.e2ePort ?? entry.ports?.e2e ?? null;
+  // fleet.mjs writes e2e as a [lo, hi] block range; the base port is what configs mention.
+  if (Array.isArray(e2e)) e2e = e2e[0] ?? null;
   return { dev, e2e };
 }
 

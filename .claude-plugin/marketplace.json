@@ -11,7 +11,7 @@
       "name": "fleet-ops",
       "source": "./plugins/fleet-ops",
       "description": "Personal fleet machinery: project contract + validator, lifecycle hooks parameterised per-project via .claude/guardrails.json. Inert in any project without a guardrails file.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "productivity",
       "author": {
         "name": "James McLennan"

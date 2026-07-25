@@ -37,7 +37,9 @@ readPayload((payload) => {
   }
   if (!template) return; // no override matched and no default -> nothing to run
 
-  const cmd = String(template).split("{file}").join(`"${rel}"`);
+  // Accept both authoring styles: `... {file}` and `... "{file}"` — normalise the
+  // pre-quoted form first so the substitution never emits a double-quoted path.
+  const cmd = String(template).split(`"{file}"`).join("{file}").split("{file}").join(`"${rel}"`);
   const r = run(cmd);
   if (r.spawnFailed || r.ok) return; // couldn't run it, or it passed
 

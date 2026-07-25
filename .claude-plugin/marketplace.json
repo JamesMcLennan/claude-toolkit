@@ -11,7 +11,7 @@
       "name": "fleet-ops",
       "source": "./plugins/fleet-ops",
       "description": "Personal fleet machinery: project contract + validator, lifecycle hooks parameterised per-project via .claude/guardrails.json. Inert in any project without a guardrails file.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "productivity",
       "author": {
         "name": "James McLennan"
@@ -21,7 +21,7 @@
       "name": "eng-core",
       "source": "./plugins/eng-core",
       "description": "Portable engineering judgment layer: planning, delegation, review discipline, solution loops, hotfix triage, testing discipline, and generic agent archetypes. Project-agnostic — works at any job.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "development",
       "author": {
         "name": "James McLennan"

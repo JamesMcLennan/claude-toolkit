@@ -1,6 +1,6 @@
 ---
 name: solution-architect
-description: Use for system design BEFORE implementation — module placement, interface and API contracts, data flow, and ordered multi-file change plans. Trigger first on any non-trivial feature, cross-cutting change, or "how should we build X" question. Do NOT use for writing feature code, components, or tests — use backend-implementer, frontend-implementer, or test-engineer. Do NOT use for single-file edits, renames, or typo fixes.
+description: Use proactively for system design BEFORE implementation — module placement, interface and API contracts, data flow, and ordered multi-file change plans. Trigger first on any non-trivial feature, cross-cutting change, or "how should we build X" question. Do NOT use for writing feature code, components, or tests — use backend-implementer, frontend-implementer, or test-engineer. Do NOT use for single-file edits, renames, or typo fixes.
 model: sonnet
 tools:
   - Read

@@ -1,6 +1,6 @@
 ---
 name: adversarial-critic
-description: Use to attack a PROPOSAL, design, plan, or architectural decision with fresh context before it is built — fatal flaws, unstated assumptions, cheaper alternatives, and what breaks in six months. Trigger after solution-architect produces a design and before implementation starts, or whenever a decision feels under-examined. Do NOT use it to review written code or a diff — use diff-reviewer. Do NOT use it to produce the design itself — use solution-architect.
+description: Use proactively to attack a PROPOSAL, design, plan, or architectural decision with fresh context before it is built — fatal flaws, unstated assumptions, cheaper alternatives, and what breaks in six months. Trigger after solution-architect produces a design and before implementation starts, or whenever a decision feels under-examined. Do NOT use it to review written code or a diff — use diff-reviewer. Do NOT use it to produce the design itself — use solution-architect.
 model: sonnet
 tools:
   - Read

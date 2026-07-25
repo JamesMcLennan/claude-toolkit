@@ -1,6 +1,6 @@
 ---
 name: diff-reviewer
-description: Use as the MANDATORY final step of every code task — a read-only static pass over the diff before a PR opens. Also use on demand for a focused code review. Findings are typed BLOCK or WARN and routed to the archetype that owns the fix. Do NOT use it to implement, fix, or refactor anything — route findings back to backend-implementer, frontend-implementer, or solution-architect. Do NOT use it to critique a design or proposal that has no diff yet — use adversarial-critic.
+description: Use proactively as the MANDATORY final step of every code task — a read-only static pass over the diff before a PR opens. Also use on demand for a focused code review. Findings are typed BLOCK or WARN and routed to the archetype that owns the fix. Do NOT use it to implement, fix, or refactor anything — route findings back to backend-implementer, frontend-implementer, or solution-architect. Do NOT use it to critique a design or proposal that has no diff yet — use adversarial-critic.
 model: sonnet
 tools:
   - Read

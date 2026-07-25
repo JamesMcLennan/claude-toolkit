@@ -2,7 +2,7 @@
 name: fleet-audit
 description: Audits every project on the fleet for contract drift — runs the deterministic contract validator per project, delegates a fuzzy instruction-stack scan to cheap-tier subagents, adjudicates the merged findings against each project's declared inversions, and returns one ranked drift report plus per-project fix bundles gated on your approval. Manual only.
 disable-model-invocation: true
-argument-hint: [project-name|--all] [--dry-run]
+argument-hint: "[project-name|--all] [--dry-run]"
 ---
 
 # Fleet Audit

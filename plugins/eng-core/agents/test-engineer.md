@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: Use to write AND run tests — unit, integration, and end-to-end authoring — owning the red→green flow, the coverage gate, and destructive edge-case hunting. Trigger at the start of a feature (write the red tests first) and after implementation (verify green + coverage). Do NOT use it to implement features or fix product code — route bugs back to backend-implementer or frontend-implementer. Do NOT let it run a suite the project marks as expensive without explicit human approval.
+description: Use proactively to write AND run tests — unit, integration, and end-to-end authoring — owning the red→green flow, the coverage gate, and destructive edge-case hunting. Trigger at the start of a feature (write the red tests first) and after implementation (verify green + coverage). Do NOT use it to implement features or fix product code — route bugs back to backend-implementer or frontend-implementer. Do NOT let it run a suite the project marks as expensive without explicit human approval.
 model: haiku
 tools:
   - Read

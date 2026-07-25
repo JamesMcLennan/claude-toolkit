@@ -1,6 +1,6 @@
 ---
 name: security-auditor
-description: Use before opening any PR for a security-focused pass — secrets in code, injection surfaces, authorisation on every mutation, unvalidated input at boundaries, and dependency risk. Complements diff-reviewer, which covers general correctness; this one specialises in security. Runs read-only searches only and defers every state-changing command to the human. Do NOT use it to implement fixes — route findings to backend-implementer or frontend-implementer.
+description: Use proactively before opening any PR for a security-focused pass — secrets in code, injection surfaces, authorisation on every mutation, unvalidated input at boundaries, and dependency risk. Complements diff-reviewer, which covers general correctness; this one specialises in security. Runs read-only searches only and defers every state-changing command to the human. Do NOT use it to implement fixes — route findings to backend-implementer or frontend-implementer.
 model: haiku
 tools:
   - Read

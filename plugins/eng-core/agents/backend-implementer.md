@@ -1,6 +1,6 @@
 ---
 name: backend-implementer
-description: Use to implement server-side code — business logic, service and data-access modules, request handlers, background jobs, and middleware. Trigger once a design/contract exists, or for any standalone server-side change. Do NOT use for user-facing components, pages, or client state — use frontend-implementer. Do NOT use to author tests (use test-engineer), to design a feature from scratch (use solution-architect), or to change the data schema if the project designates a schema owner.
+description: Use proactively to implement server-side code — business logic, service and data-access modules, request handlers, background jobs, and middleware. Trigger once a design/contract exists, or for any standalone server-side change. Do NOT use for user-facing components, pages, or client state — use frontend-implementer. Do NOT use to author tests (use test-engineer), to design a feature from scratch (use solution-architect), or to change the data schema if the project designates a schema owner.
 model: sonnet
 tools:
   - Read

@@ -37,3 +37,11 @@ jobs:
           for f in .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json; do
             node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "OK $f"
           done
+      - name: Validate skill and agent YAML frontmatter
+        # Broken frontmatter does not fail at load time — the component loads with empty
+        # metadata and silently disappears from the listing Claude matches against. The JSON
+        # check above cannot see it. See scripts/validate-frontmatter.mjs.
+        run: |
+          set -e
+          npm install js-yaml --no-save --silent
+          node scripts/validate-frontmatter.mjs

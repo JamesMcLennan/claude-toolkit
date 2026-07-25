@@ -2,6 +2,11 @@
 
 ## eng-core
 
+### 0.2.3
+- **`hotfix-triage` and `refactor` were dead on arrival** — a `: ` (colon-space) inside an unquoted YAML plain scalar is illegal, and Claude Code responds by loading the skill with *empty metadata* rather than erroring: every frontmatter field is silently dropped. Both skills vanished from the listing the model matches against, so neither could ever trigger, and `refactor`'s `disable-model-invocation: true` was dropped too — it was never deliberately manual, just broken. Fixed by replacing the offending colons with em dashes and quoting `argument-hint`.
+- All seven agent descriptions now open with **"Use proactively…"**, the documented lever for encouraging automatic delegation. Scope, routing, and the `Do NOT use…` clauses are unchanged.
+- New `scripts/validate-frontmatter.mjs`, wired into CI: parses every skill/agent frontmatter block, asserts `name` + `description`, and enforces the 1,536-char `description` + `when_to_use` listing budget. CI previously validated the JSON manifests only, which is why three broken components shipped undetected.
+
 ### 0.2.2
 - Self-audit fixes: `gh issue comment` example used a nonexistent `-c` flag (now `--body`); `ESCALATION.md` header updated for its plugin-root location (moved in 0.2.1) and now pointed at from the authoring standards; `instruction-audit` §2 inventory now includes plugin-layout instruction files (`plugins/*/skills|agents|hooks`, manifests, standards).
 

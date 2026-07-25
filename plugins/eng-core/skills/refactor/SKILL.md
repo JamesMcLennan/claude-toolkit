@@ -1,8 +1,8 @@
 ---
 name: refactor
-description: Run a disciplined refactor: characterisation-test gate, grep-enumerated sweep, delegated mechanical execution, verification that covers code AND the instruction stack.
+description: Run a disciplined refactor — characterisation-test gate, grep-enumerated sweep, delegated mechanical execution, verification that covers code AND the instruction stack.
 disable-model-invocation: true
-argument-hint: [what to refactor]
+argument-hint: "[what to refactor]"
 ---
 
 # Refactor

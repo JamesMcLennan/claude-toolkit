@@ -1,6 +1,6 @@
 ---
 name: frontend-implementer
-description: Use to implement ALL user-facing code — components, pages, client state, forms, charts, layout, theming, and responsiveness. This archetype owns interaction design and visual implementation together. Trigger for any visual or interaction work. Do NOT use for server-side business logic, data access, or request handlers — use backend-implementer. Do NOT use to author tests (use test-engineer) or to design a feature from scratch (use solution-architect).
+description: Use proactively to implement ALL user-facing code — components, pages, client state, forms, charts, layout, theming, and responsiveness. This archetype owns interaction design and visual implementation together. Trigger for any visual or interaction work. Do NOT use for server-side business logic, data access, or request handlers — use backend-implementer. Do NOT use to author tests (use test-engineer) or to design a feature from scratch (use solution-architect).
 model: sonnet
 tools:
   - Read

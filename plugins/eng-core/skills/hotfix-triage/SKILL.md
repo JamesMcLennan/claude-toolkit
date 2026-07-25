@@ -1,6 +1,6 @@
 ---
 name: hotfix-triage
-description: Triages and fixes production incidents fast — contain first, reproduce with a failing test, ship the smallest safe diff, then record every cleanup that was skipped. Use IMMEDIATELY when something is broken in prod, users are reporting breakage, a regression appeared after a deploy, or the words hotfix, incident, outage, rollback, "it worked yesterday", or "production is down" show up. This deliberately trades polish for speed and keeps exactly one quality bar — the failing test — while making the deferred debt explicit and recoverable rather than silent. Do NOT use for ordinary development-time bugs, a test that went red mid-feature, or code that has not shipped yet: route those to normal debugging and to review-diff.
+description: Triages and fixes production incidents fast — contain first, reproduce with a failing test, ship the smallest safe diff, then record every cleanup that was skipped. Use IMMEDIATELY when something is broken in prod, users are reporting breakage, a regression appeared after a deploy, or the words hotfix, incident, outage, rollback, "it worked yesterday", or "production is down" show up. This deliberately trades polish for speed and keeps exactly one quality bar — the failing test — while making the deferred debt explicit and recoverable rather than silent. Do NOT use for ordinary development-time bugs, a test that went red mid-feature, or code that has not shipped yet — route those to normal debugging and to review-diff.
 ---
 
 # Hotfix triage

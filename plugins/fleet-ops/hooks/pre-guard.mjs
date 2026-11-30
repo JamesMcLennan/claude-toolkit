@@ -15,8 +15,13 @@ import {
   toRepoRelative,
   underPrefix,
   safeRegExp,
+  workingTreeChanges,
+  branchStateHash,
+  readMarker,
+  writeMarker,
 } from "./lib/config.mjs";
 import { stripProseArgs } from "./lib/strip.mjs";
+import { isGitCommit } from "./lib/verify-output.mjs";
 
 const cfg = gateOrExit();
 
@@ -87,6 +92,24 @@ readPayload((payload) => {
     for (const entry of cfg.denyBash ?? []) {
       const re = safeRegExp(entry.pattern, "i");
       if (re && re.test(cmd)) deny(entry.reason);
+    }
+
+    // --- reviewer gate at commit time (verify.reviewerTrigger "commit", the default) ---------
+    // One review per distinct BRANCH state, so a series of logical commits made from the same
+    // reviewed work passes after a single review, and mid-task turns are never interrupted.
+    // Stamped before denying (same contract as the Stop gate): the retried commit goes through.
+    const verify = cfg.verify ?? {};
+    if (verify.reviewerAgent && (verify.reviewerTrigger ?? "commit") === "commit" && isGitCommit(cmd)) {
+      const hash = branchStateHash(workingTreeChanges().untracked);
+      if (readMarker("reviewed") !== hash) {
+        writeMarker("reviewed", hash);
+        process.stderr.write(
+          `[fleet-ops:pre-guard] Before the first commit of this change, invoke the ` +
+            `\`${verify.reviewerAgent}\` agent on the branch diff as a read-only review, route any ` +
+            "findings back to the owning agent to fix or explicitly defer, then retry the commit.",
+        );
+        process.exit(2);
+      }
     }
     return;
   }

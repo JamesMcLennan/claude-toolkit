@@ -52,6 +52,7 @@ export function isValidGuardrails(c) {
       if (!optional(v.typecheck, isStr)) return false;
       if (!optional(v.test, isStr)) return false;
       if (!optional(v.reviewerAgent, isStr)) return false;
+      if (!optional(v.reviewerTrigger, (t) => t === "commit" || t === "stop")) return false;
       return optional(
         v.e2e,
         (e) => isObj(e) && isNonEmptyStr(e.command) && typeof e.auto === "boolean",
@@ -283,6 +284,70 @@ export function changeStateHash(untracked, extra = "") {
 // --- once-per-change-state marker --------------------------------------------------------------
 
 export const STATE_DIR = ".claude/.state";
+
+const LOCKFILES = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"];
+
+/**
+ * Extra input for the verify cache key: the lockfile and the verify config. A dependency bump or a
+ * changed command can turn a green run red without touching a source file, so either one must
+ * invalidate a cached pass.
+ */
+export function verifyCacheExtra(verify, untracked = "") {
+  let lock = "";
+  for (const name of LOCKFILES) {
+    try {
+      lock = fs.readFileSync(name, "utf8");
+      break;
+    } catch {
+      /* try the next lockfile */
+    }
+  }
+  const lockHash = createHash("sha256").update(lock).digest("hex");
+  return `\n--verify--\n${JSON.stringify(verify ?? {})}\n--lock--\n${lockHash}\n--untracked-content--\n${untrackedContentHash(untracked)}`;
+}
+
+/**
+ * `git diff` never shows untracked files and the change-state hashes only see their NAMES, so an
+ * edit to a new file would otherwise keep serving a stale cached pass or review. Hash contents too.
+ */
+function untrackedContentHash(untracked) {
+  const h = createHash("sha256");
+  for (const f of String(untracked).split("\n").filter(Boolean)) {
+    try {
+      h.update(f + "\0").update(fs.readFileSync(f));
+    } catch {
+      h.update(f + "\0unreadable");
+    }
+  }
+  return h.digest("hex");
+}
+
+/**
+ * Hash of the whole branch's change against the default branch (committed + uncommitted +
+ * untracked), for the commit-time reviewer gate. Unlike changeStateHash it does not move when the
+ * same work is split across several commits, so one review covers a series of logical commits.
+ */
+export function branchStateHash(untracked) {
+  const base =
+    ["origin/HEAD", "origin/main", "origin/master"]
+      .map((ref) => shQuiet(`git merge-base HEAD ${ref}`).trim())
+      .find(Boolean) || "HEAD";
+  return createHash("sha256")
+    .update(shQuiet(`git diff ${base}`) + "\n--untracked--\n" + untracked + untrackedContentHash(untracked))
+    .digest("hex");
+}
+
+/** Save a command's full output under STATE_DIR; returns the path, or "" when unwritable. */
+export function saveLog(name, text) {
+  try {
+    fs.mkdirSync(STATE_DIR, { recursive: true });
+    const p = path.join(STATE_DIR, name);
+    fs.writeFileSync(p, String(text ?? ""));
+    return normPath(p);
+  } catch {
+    return "";
+  }
+}
 
 export function readMarker(name) {
   try {

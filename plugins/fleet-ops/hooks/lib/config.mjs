@@ -303,7 +303,9 @@ export function verifyCacheExtra(verify, untracked = "") {
     }
   }
   const lockHash = createHash("sha256").update(lock).digest("hex");
-  return `\n--verify--\n${JSON.stringify(verify ?? {})}\n--lock--\n${lockHash}\n--untracked-content--\n${untrackedContentHash(untracked)}`;
+  // HEAD too: a pull or merge under an unchanged dirty diff changes the code the diff sits on.
+  const head = shQuiet("git rev-parse HEAD").trim();
+  return `\n--head--\n${head}\n--verify--\n${JSON.stringify(verify ?? {})}\n--lock--\n${lockHash}\n--untracked-content--\n${untrackedContentHash(untracked)}`;
 }
 
 /**
@@ -326,6 +328,9 @@ function untrackedContentHash(untracked) {
  * Hash of the whole branch's change against the default branch (committed + uncommitted +
  * untracked), for the commit-time reviewer gate. Unlike changeStateHash it does not move when the
  * same work is split across several commits, so one review covers a series of logical commits.
+ * Known limits: with no origin/* ref the base falls back to HEAD, so each commit re-asks once; and
+ * `git add` of a new file between the ask and the retry moves it from the untracked section into
+ * the diff text, which also re-asks once. Both cost one extra prompt, never a lockout.
  */
 export function branchStateHash(untracked) {
   const base =
@@ -357,12 +362,17 @@ export function readMarker(name) {
   }
 }
 
-/** Best-effort stamp. Callers write the marker BEFORE blocking so the gate fires exactly once. */
+/**
+ * Best-effort stamp. Callers write the marker BEFORE blocking so the gate fires exactly once.
+ * Returns false when the marker could not be written: a gate with no loop guard of its own (the
+ * PreToolUse commit gate) must then let the action through rather than deny it forever.
+ */
 export function writeMarker(name, value) {
   try {
     fs.mkdirSync(STATE_DIR, { recursive: true });
     fs.writeFileSync(path.join(STATE_DIR, name), value);
+    return true;
   } catch {
-    /* unstampable -> we still block once below; never fatal */
+    return false;
   }
 }

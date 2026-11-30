@@ -33,11 +33,16 @@ const blockWith = (message) => {
   process.exit(2);
 };
 
-/** Run one verify step; on failure block with a short summary and keep the full log on disk. */
+/**
+ * Run one verify step; on failure block with a short summary and keep the full log on disk.
+ * Returns true only when the step actually ran and passed (or isn't configured): a command that
+ * could not be spawned fails OPEN (no block) but must never be cached as a pass.
+ */
 function runStep(label, cmd, logName) {
-  if (!cmd) return;
+  if (!cmd) return true;
   const r = run(cmd);
-  if (r.spawnFailed || r.ok) return;
+  if (r.ok) return true;
+  if (r.spawnFailed) return false;
   blockWith(summariseFailure(label, r.out, saveLog(logName, r.out)));
 }
 
@@ -64,9 +69,9 @@ readPayload((payload) => {
   // broken environment someone has since repaired — always re-runs.
   const verifiedKey = changeStateHash(untracked, verifyCacheExtra(verify, untracked));
   if (readMarker(VERIFIED) !== verifiedKey) {
-    runStep("typecheck", verify.typecheck, "last-typecheck.log");
-    runStep("tests", verify.test, "last-test.log");
-    writeMarker(VERIFIED, verifiedKey);
+    const typed = runStep("typecheck", verify.typecheck, "last-typecheck.log");
+    const tested = runStep("tests", verify.test, "last-test.log");
+    if (typed && tested) writeMarker(VERIFIED, verifiedKey);
   }
 
   // Reviewer gate at Stop — opt-in via reviewerTrigger "stop"; once per distinct change-state.

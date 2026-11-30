@@ -8,25 +8,21 @@ const FALLBACK_CHARS = 3000;
 // Output that means the toolchain could not load, not that the code is wrong: a missing or
 // half-installed dependency fails hundreds of type errors and every suite that imports it, and
 // the model then debugs code that is fine.
-const ENV_PATTERNS = [
-  /ERR_MODULE_NOT_FOUND/,
-  /Cannot find (?:package|module) ['"]([^'"]+)['"]/,
-  /Failed to resolve import ['"]([^'"]+)['"]/,
-];
+//
+// Only a line that IS the error counts — a runtime `Error:` line or tsc's own TS2307 — never the
+// same words quoted inside an assertion diff, so a test that asserts the message can't trip it.
+const ENV_LINE =
+  /^\s*(?:(?:Caused by: )?Error(?: \[ERR_MODULE_NOT_FOUND\])?: (?:Cannot find (?:package|module)|Failed to resolve import)|\S.*\(\d+,\d+\): error TS2307: Cannot find module) ['"]([^'"]+)['"]/m;
 
-/** The first missing module named in the output, or null when the failure looks like real code. */
+// Specifiers that live in the project, not node_modules: relative, absolute (POSIX or Windows) and
+// path aliases. One that doesn't resolve is a code bug — a typo, a moved file — not the env.
+const LOCAL_SPECIFIER = /^(?:\.|\/|[A-Za-z]:[\\/]|@\/|~\/|#)/;
+
+/** The missing package named in the output, or null when the failure looks like real code. */
 export function envBreakage(out) {
-  const s = String(out ?? "");
-  let hit = false;
-  for (const re of ENV_PATTERNS) {
-    const m = s.match(re);
-    if (!m) continue;
-    hit = true;
-    // A relative import that doesn't resolve is a code bug (a typo, a moved file), not the env.
-    if (m[1] && (m[1].startsWith(".") || m[1].startsWith("/"))) return null;
-    if (m[1]) return m[1];
-  }
-  return hit ? "(unnamed module)" : null;
+  const m = String(out ?? "").match(ENV_LINE);
+  if (!m || LOCAL_SPECIFIER.test(m[1])) return null;
+  return m[1];
 }
 
 const uniq = (xs) => [...new Set(xs)];
@@ -38,17 +34,20 @@ const uniq = (xs) => [...new Set(xs)];
  */
 export function summariseFailure(label, out, logPath) {
   const s = String(out ?? "");
-  const where = logPath ? ` Full output: ${logPath}` : "";
-
   const missing = envBreakage(s);
-  if (missing) {
-    return (
-      `[fleet-ops:final-verify] ${label} could not run: dependencies look broken (module ` +
-      `${missing} not found). This is the environment, not the diff — reinstall dependencies ` +
-      `(e.g. npm ci, then regenerate any generated clients) before debugging code.${where}`
-    );
-  }
+  const summary = summariseErrors(label, s, logPath);
+  if (!missing) return summary;
+  // Lead with the likely cause but keep the (capped) errors below it, so a real code error that
+  // happens to sit beside a missing package is still visible.
+  return (
+    `[fleet-ops:final-verify] Likely environment, not the diff: package ${missing} not found. ` +
+    `Reinstall dependencies (e.g. npm ci, then regenerate any generated clients) before debugging ` +
+    `code; if it is installed, check the import.\n\n${summary}`
+  );
+}
 
+function summariseErrors(label, s, logPath) {
+  const where = logPath ? ` Full output: ${logPath}` : "";
   const lines = s.split(/\r?\n/);
   const tsErrors = lines.filter((l) => /\berror TS\d+:/.test(l));
   if (tsErrors.length) {
@@ -69,12 +68,16 @@ export function summariseFailure(label, out, logPath) {
   return `[fleet-ops:final-verify] ${label} failed.${where}\n\n${t}`;
 }
 
+// `git` must head a command segment (start, or after ; & | ( ` or a newline, optionally behind
+// VAR=value assignments), so `echo git commit` or `grep "git commit" notes` never count. Flags
+// between `git` and `commit` may carry quoted values: `git -C "F:/x y" commit`.
+const GIT_COMMIT =
+  /(?:^|[;&|(`\n])\s*(?:\w+=\S*\s+)*git(?:\s+-{1,2}[\w-]+(?:[= ](?!commit\b)(?:[^\s"']|"[^"]*"|'[^']*')+)?)*\s+commit(?![\w-])/;
+
 /**
  * True when a (prose-stripped) Bash command runs `git commit`. `git commit-tree` and text that
- * merely mentions a commit do not count; flags between `git` and `commit` (`git -c x=y commit`) do.
+ * merely mentions a commit do not count.
  */
 export function isGitCommit(cmd) {
-  return /(?:^|[;&|(\n]\s*|\s)git(?:\s+-{1,2}[\w-]+(?:[= ](?!commit\b)\S+)?)*\s+commit(?![\w-])/.test(
-    String(cmd ?? ""),
-  );
+  return GIT_COMMIT.test(String(cmd ?? ""));
 }

@@ -101,8 +101,8 @@ readPayload((payload) => {
     const verify = cfg.verify ?? {};
     if (verify.reviewerAgent && (verify.reviewerTrigger ?? "commit") === "commit" && isGitCommit(cmd)) {
       const hash = branchStateHash(workingTreeChanges().untracked);
-      if (readMarker("reviewed") !== hash) {
-        writeMarker("reviewed", hash);
+      // Deny only when the stamp sticks: an unwritable state dir would otherwise block every commit.
+      if (readMarker("reviewed") !== hash && writeMarker("reviewed", hash) && readMarker("reviewed") === hash) {
         process.stderr.write(
           `[fleet-ops:pre-guard] Before the first commit of this change, invoke the ` +
             `\`${verify.reviewerAgent}\` agent on the branch diff as a read-only review, route any ` +

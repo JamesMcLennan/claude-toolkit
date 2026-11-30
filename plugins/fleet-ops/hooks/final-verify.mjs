@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // fleet-ops Stop hook: the project's Definition of Done. When a matching source file changed in
-// the working tree, run `verify.typecheck` then `verify.test` (blocking, with output), then demand
-// one `verify.reviewerAgent` pass per distinct change-state. Never runs `verify.e2e` — expensive
-// suites are human-approved only. No guardrails.json => this hook does nothing at all (exit 0).
+// the working tree, run `verify.typecheck` then `verify.test` (blocking), then — only when
+// `verify.reviewerTrigger` is "stop" — demand one `verify.reviewerAgent` pass per distinct
+// change-state. With the default trigger ("commit") the reviewer gate lives in pre-guard.mjs and
+// fires on `git commit` instead. Never runs `verify.e2e` — expensive suites are human-approved only.
+// No guardrails.json => this hook does nothing at all (exit 0).
 // Exit 2 => stderr -> agent (the turn cannot end yet); every failure path exits 0.
 
 import process from "node:process";
@@ -11,16 +13,19 @@ import {
   readPayload,
   globToRegExp,
   run,
-  tail,
   workingTreeChanges,
   changeStateHash,
+  verifyCacheExtra,
   readMarker,
   writeMarker,
+  saveLog,
 } from "./lib/config.mjs";
+import { summariseFailure } from "./lib/verify-output.mjs";
 
 const cfg = gateOrExit();
 
-const MARKER = "reviewed";
+const REVIEWED = "reviewed";
+const VERIFIED = "verified";
 const DEFAULT_SOURCE_GLOBS = ["**/*.ts", "**/*.tsx"];
 
 const blockWith = (message) => {
@@ -28,12 +33,26 @@ const blockWith = (message) => {
   process.exit(2);
 };
 
+/**
+ * Run one verify step; on failure block with a short summary and keep the full log on disk.
+ * Returns true only when the step actually ran and passed (or isn't configured): a command that
+ * could not be spawned fails OPEN (no block) but must never be cached as a pass.
+ */
+function runStep(label, cmd, logName) {
+  if (!cmd) return true;
+  const r = run(cmd);
+  if (r.ok) return true;
+  if (r.spawnFailed) return false;
+  blockWith(summariseFailure(label, r.out, saveLog(logName, r.out)));
+}
+
 readPayload((payload) => {
   // Loop-guard: don't re-fire on our own continuation.
   if (payload.stop_hook_active) return;
 
   const verify = cfg.verify ?? {};
-  if (!verify.typecheck && !verify.test && !verify.reviewerAgent) return;
+  const stopReviewer = verify.reviewerAgent && verify.reviewerTrigger === "stop";
+  if (!verify.typecheck && !verify.test && !stopReviewer) return;
 
   // Cheap skip: an idle or docs-only turn pays nothing.
   const { files, untracked } = workingTreeChanges();
@@ -45,28 +64,24 @@ readPayload((payload) => {
     .filter(Boolean);
   if (!files.some((f) => globs.some((re) => re.test(f)))) return;
 
-  // 1. Typecheck (blocking).
-  if (verify.typecheck) {
-    const r = run(verify.typecheck);
-    if (!r.spawnFailed && !r.ok)
-      blockWith(`[fleet-ops:final-verify] typecheck failed — fix before finishing:\n\n${tail(r.out)}`);
+  // Cache: a turn that changed nothing since the last GREEN run (same diff, same lockfile, same
+  // verify commands) skips typecheck + tests. Only a pass is cached, so a red state — including a
+  // broken environment someone has since repaired — always re-runs.
+  const verifiedKey = changeStateHash(untracked, verifyCacheExtra(verify, untracked));
+  if (readMarker(VERIFIED) !== verifiedKey) {
+    const typed = runStep("typecheck", verify.typecheck, "last-typecheck.log");
+    const tested = runStep("tests", verify.test, "last-test.log");
+    if (typed && tested) writeMarker(VERIFIED, verifiedKey);
   }
 
-  // 2. Unit/integration suite (blocking). Never the E2E suite.
-  if (verify.test) {
-    const r = run(verify.test);
-    if (!r.spawnFailed && !r.ok)
-      blockWith(`[fleet-ops:final-verify] tests failed — fix before finishing:\n\n${tail(r.out)}`);
-  }
-
-  // 3. Reviewer gate — once per distinct change-state (loop-safe).
-  if (!verify.reviewerAgent) return;
+  // Reviewer gate at Stop — opt-in via reviewerTrigger "stop"; once per distinct change-state.
+  if (!stopReviewer) return;
   const hash = changeStateHash(untracked);
-  if (readMarker(MARKER) === hash) return; // already reviewed at this exact state
+  if (readMarker(REVIEWED) === hash) return; // already reviewed at this exact state
 
   // Stamp BEFORE blocking: the gate must fire exactly once per change-state, so if the agent
   // finishes without further edits the next Stop sees the same hash and lets the turn end.
-  writeMarker(MARKER, hash);
+  writeMarker(REVIEWED, hash);
 
   let message =
     `[fleet-ops:final-verify] verification is GREEN. FINAL STEP: invoke the \`${verify.reviewerAgent}\` ` +

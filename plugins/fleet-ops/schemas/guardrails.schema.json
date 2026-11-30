@@ -32,7 +32,11 @@
         "test": { "type": "string", "description": "Command; blocking. Omit to skip." },
         "reviewerAgent": {
           "type": "string",
-          "description": "Agent name the Stop hook demands be run once per distinct change-state (idempotent via content hash under .claude/.state/). Omit to disable the reviewer gate."
+          "description": "Agent name demanded once per distinct change-state (idempotent via content hash under .claude/.state/). When it fires is set by reviewerTrigger. Omit to disable the reviewer gate."
+        },
+        "reviewerTrigger": {
+          "enum": ["commit", "stop"],
+          "description": "When the reviewer gate fires. \"commit\" (default): the first `git commit` of each distinct branch state (pre-guard), so one review covers a series of logical commits and mid-task turns are never interrupted. \"stop\": every Stop with a new working-tree state (pre-0.3.0 behaviour)."
         },
         "e2e": {
           "type": "object",

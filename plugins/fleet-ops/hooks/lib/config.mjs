@@ -52,6 +52,7 @@ export function isValidGuardrails(c) {
       if (!optional(v.typecheck, isStr)) return false;
       if (!optional(v.test, isStr)) return false;
       if (!optional(v.reviewerAgent, isStr)) return false;
+      if (!optional(v.reviewerTrigger, (t) => t === "commit" || t === "stop")) return false;
       return optional(
         v.e2e,
         (e) => isObj(e) && isNonEmptyStr(e.command) && typeof e.auto === "boolean",
@@ -284,6 +285,75 @@ export function changeStateHash(untracked, extra = "") {
 
 export const STATE_DIR = ".claude/.state";
 
+const LOCKFILES = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"];
+
+/**
+ * Extra input for the verify cache key: the lockfile and the verify config. A dependency bump or a
+ * changed command can turn a green run red without touching a source file, so either one must
+ * invalidate a cached pass.
+ */
+export function verifyCacheExtra(verify, untracked = "") {
+  let lock = "";
+  for (const name of LOCKFILES) {
+    try {
+      lock = fs.readFileSync(name, "utf8");
+      break;
+    } catch {
+      /* try the next lockfile */
+    }
+  }
+  const lockHash = createHash("sha256").update(lock).digest("hex");
+  // HEAD too: a pull or merge under an unchanged dirty diff changes the code the diff sits on.
+  const head = shQuiet("git rev-parse HEAD").trim();
+  return `\n--head--\n${head}\n--verify--\n${JSON.stringify(verify ?? {})}\n--lock--\n${lockHash}\n--untracked-content--\n${untrackedContentHash(untracked)}`;
+}
+
+/**
+ * `git diff` never shows untracked files and the change-state hashes only see their NAMES, so an
+ * edit to a new file would otherwise keep serving a stale cached pass or review. Hash contents too.
+ */
+function untrackedContentHash(untracked) {
+  const h = createHash("sha256");
+  for (const f of String(untracked).split("\n").filter(Boolean)) {
+    try {
+      h.update(f + "\0").update(fs.readFileSync(f));
+    } catch {
+      h.update(f + "\0unreadable");
+    }
+  }
+  return h.digest("hex");
+}
+
+/**
+ * Hash of the whole branch's change against the default branch (committed + uncommitted +
+ * untracked), for the commit-time reviewer gate. Unlike changeStateHash it does not move when the
+ * same work is split across several commits, so one review covers a series of logical commits.
+ * Known limits: with no origin/* ref the base falls back to HEAD, so each commit re-asks once; and
+ * `git add` of a new file between the ask and the retry moves it from the untracked section into
+ * the diff text, which also re-asks once. Both cost one extra prompt, never a lockout.
+ */
+export function branchStateHash(untracked) {
+  const base =
+    ["origin/HEAD", "origin/main", "origin/master"]
+      .map((ref) => shQuiet(`git merge-base HEAD ${ref}`).trim())
+      .find(Boolean) || "HEAD";
+  return createHash("sha256")
+    .update(shQuiet(`git diff ${base}`) + "\n--untracked--\n" + untracked + untrackedContentHash(untracked))
+    .digest("hex");
+}
+
+/** Save a command's full output under STATE_DIR; returns the path, or "" when unwritable. */
+export function saveLog(name, text) {
+  try {
+    fs.mkdirSync(STATE_DIR, { recursive: true });
+    const p = path.join(STATE_DIR, name);
+    fs.writeFileSync(p, String(text ?? ""));
+    return normPath(p);
+  } catch {
+    return "";
+  }
+}
+
 export function readMarker(name) {
   try {
     return fs.readFileSync(path.join(STATE_DIR, name), "utf8").trim();
@@ -292,12 +362,17 @@ export function readMarker(name) {
   }
 }
 
-/** Best-effort stamp. Callers write the marker BEFORE blocking so the gate fires exactly once. */
+/**
+ * Best-effort stamp. Callers write the marker BEFORE blocking so the gate fires exactly once.
+ * Returns false when the marker could not be written: a gate with no loop guard of its own (the
+ * PreToolUse commit gate) must then let the action through rather than deny it forever.
+ */
 export function writeMarker(name, value) {
   try {
     fs.mkdirSync(STATE_DIR, { recursive: true });
     fs.writeFileSync(path.join(STATE_DIR, name), value);
+    return true;
   } catch {
-    /* unstampable -> we still block once below; never fatal */
+    return false;
   }
 }
